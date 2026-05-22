@@ -1,0 +1,5 @@
+{
+  "name": "Family Health Tracker",
+  "description": "A configurable health monitoring dashboard for tracking vitals like blood pressure, heart rate, and oxygen saturation for a family member or patient.",
+  "requestFramePermissions": []
+}

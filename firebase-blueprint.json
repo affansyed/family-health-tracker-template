@@ -1,0 +1,85 @@
+{
+  "entities": {
+    "VitalReading": {
+      "title": "Vital Reading",
+      "description": "A single log of a user's vital signs.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who logged the reading."
+        },
+        "systolic": {
+          "type": "number",
+          "description": "Systolic blood pressure (mmHg)."
+        },
+        "diastolic": {
+          "type": "number",
+          "description": "Diastolic blood pressure (mmHg)."
+        },
+        "pulse": {
+          "type": "number",
+          "description": "Heart rate in beats per minute (BPM)."
+        },
+        "spO2": {
+          "type": "number",
+          "description": "Oxygen saturation percentage."
+        },
+        "weight": {
+          "type": "number",
+          "description": "Body weight in kg or lbs."
+        },
+        "glucose": {
+          "type": "number",
+          "description": "Blood glucose level in mg/dL."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional notes for the reading."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The time the reading was taken."
+        }
+      },
+      "required": ["userId", "timestamp"]
+    },
+    "User": {
+      "title": "User",
+      "description": "User profile information.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User's email address."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User's display name."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "user"],
+          "description": "User's role."
+        }
+      },
+      "required": ["uid", "email", "role"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles."
+    },
+    "/users/{userId}/vitals/{readingId}": {
+      "schema": { "$ref": "#/entities/VitalReading" },
+      "description": "Vital readings for a specific user."
+    }
+  }
+}

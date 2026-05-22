@@ -1,0 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-surface-container-highest: #e0e3e6;
+  --color-on-primary: #ffffff;
+  --color-on-error-container: #93000a;
+  --color-primary-fixed: #c3e8ff;
+  --color-secondary-fixed: #aef1d0;
+  --color-tertiary-container: #a06722;
+  --color-secondary: #286a50;
+  --color-secondary-container: #aef1d0;
+  --color-on-tertiary: #ffffff;
+  --color-on-background: #181c1e;
+  --color-primary-fixed-dim: #87cff8;
+  --color-error: #ba1a1a;
+  --color-inverse-on-surface: #eff1f4;
+  --color-tertiary-fixed: #ffdcbc;
+  --color-on-primary-fixed-variant: #004c68;
+  --color-secondary-fixed-dim: #93d4b5;
+  --color-error-container: #ffdad6;
+  --color-tertiary: #834f08;
+  --color-on-error: #ffffff;
+  --color-on-secondary: #ffffff;
+  --color-surface-dim: #d8dadd;
+  --color-tertiary-fixed-dim: #ffb86c;
+  --color-inverse-surface: #2d3133;
+  --color-surface: #f7f9fd;
+  --color-background: #f7f9fd;
+  --color-surface-container-low: #f2f4f7;
+  --color-on-tertiary-fixed: #2c1700;
+  --color-on-tertiary-container: #fffaf8;
+  --color-on-secondary-fixed: #002115;
+  --color-on-surface: #181c1e;
+  --color-on-primary-container: #f7fbff;
+  --color-surface-variant: #e0e3e6;
+  --color-outline-variant: #bfc8ce;
+  --color-surface-tint: #006689;
+  --color-primary: #006284;
+  --color-surface-container-lowest: #ffffff;
+  --color-on-tertiary-fixed-variant: #683d00;
+  --color-surface-container: #eceef1;
+  --color-on-secondary-fixed-variant: #065139;
+  --color-outline: #70787e;
+  --color-on-primary-fixed: #001e2c;
+  --color-on-surface-variant: #40484e;
+  --color-surface-container-high: #e6e8eb;
+  --color-on-secondary-container: #2f7056;
+  --color-primary-container: #2a7ba0;
+  --color-inverse-primary: #87cff8;
+  --color-surface-bright: #f7f9fd;
+
+  --font-headline: "Lexend", sans-serif;
+  --font-body: "Lexend", sans-serif;
+  --font-label: "Lexend", sans-serif;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-body);
+  }
+}

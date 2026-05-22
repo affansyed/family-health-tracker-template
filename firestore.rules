@@ -1,0 +1,104 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidAccessUser(data) {
+      return hasOnlyAllowedFields(['id', 'name', 'role', 'active', 'createdAt', 'updatedAt']) &&
+             (!('id' in data) || data.id is string) &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.role in ['admin', 'user'] &&
+             (!('active' in data) || data.active is bool);
+    }
+
+    function isValidPatient(data) {
+      return hasOnlyAllowedFields(['id', 'displayName', 'nickname', 'role', 'dateOfBirth', 'dateOfBirthDisplay', 'age', 'gender', 'height', 'currentWeightKg', 'targetWeightKg', 'targets']) &&
+             data.id is string &&
+             data.displayName is string &&
+             (!('nickname' in data) || data.nickname is string) &&
+             (!('role' in data) || data.role is string) &&
+             (!('dateOfBirth' in data) || data.dateOfBirth is string) &&
+             (!('dateOfBirthDisplay' in data) || data.dateOfBirthDisplay is string) &&
+             (!('age' in data) || (data.age is number && data.age >= 0 && data.age <= 150)) &&
+             (!('gender' in data) || (data.gender is string && data.gender in ['male', 'female', 'other'])) &&
+             (!('height' in data) || data.height is map) &&
+             (!('currentWeightKg' in data) || (data.currentWeightKg is number && data.currentWeightKg >= 0 && data.currentWeightKg <= 500)) &&
+             (!('targetWeightKg' in data) || data.targetWeightKg is map) &&
+             (!('targets' in data) || data.targets is map);
+    }
+
+    function isFocalPatient(patientId) {
+      // The app template default is "focal-person". If you change VITE_FOCAL_PERSON_ID,
+      // update this rule to the same value before deploying rules.
+      return patientId == 'focal-person';
+    }
+
+    function isGuestPatient(patientId) {
+      return request.auth != null && patientId == 'guest_' + request.auth.uid;
+    }
+
+    function isAllowedPatient(patientId) {
+      return isFocalPatient(patientId) || isGuestPatient(patientId);
+    }
+
+    function isValidVitalReading(data) {
+      return hasOnlyAllowedFields(['patientId', 'enteredBy', 'systolic', 'diastolic', 'pulse', 'spO2', 'weight', 'glucose', 'pulsePressure', 'map', 'notes', 'tags', 'csRecordId', 'source', 'measurementLocation', 'measurementSite', 'timestamp', 'position', 'mealTiming', 'bpMedicationTaken', 'recordedAt', 'recordedDate', 'recordedTimezone', 'deletedAt', 'deletedBy', 'deleteAfter', 'editedAt', 'editedBy']) &&
+             isAllowedPatient(data.patientId) &&
+             (!('enteredBy' in data) || data.enteredBy is string) &&
+             (!('systolic' in data) || (data.systolic is number && data.systolic >= 0 && data.systolic <= 300)) &&
+             (!('diastolic' in data) || (data.diastolic is number && data.diastolic >= 0 && data.diastolic <= 200)) &&
+             (!('pulse' in data) || (data.pulse is number && data.pulse >= 0 && data.pulse <= 300)) &&
+             (!('spO2' in data) || (data.spO2 is number && data.spO2 >= 0 && data.spO2 <= 100)) &&
+             (!('weight' in data) || (data.weight is number && data.weight >= 0 && data.weight <= 500)) &&
+             (!('glucose' in data) || (data.glucose is number && data.glucose >= 0 && data.glucose <= 1000)) &&
+             (!('pulsePressure' in data) || (data.pulsePressure is number && data.pulsePressure >= -100 && data.pulsePressure <= 300)) &&
+             (!('map' in data) || (data.map is number && data.map >= 0 && data.map <= 250)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() < 2000)) &&
+             (!('tags' in data) || (data.tags is string && data.tags.size() < 500)) &&
+             (!('csRecordId' in data) || data.csRecordId is string) &&
+             (!('source' in data) || data.source is string) &&
+             (!('measurementLocation' in data) || data.measurementLocation is string) &&
+             (!('measurementSite' in data) || data.measurementSite is string) &&
+             (!('position' in data) || (data.position is string && data.position in ['sitting', 'standing', 'lying'])) &&
+             (!('mealTiming' in data) || (data.mealTiming is string && data.mealTiming in ['before_meal', 'after_meal', 'not_applicable'])) &&
+             (!('bpMedicationTaken' in data) || data.bpMedicationTaken is bool) &&
+             (!('recordedAt' in data) || data.recordedAt is string) &&
+             (!('recordedDate' in data) || data.recordedDate is string) &&
+             (!('recordedTimezone' in data) || data.recordedTimezone is string) &&
+             (!('deletedAt' in data) || data.deletedAt is timestamp) &&
+             (!('deletedBy' in data) || data.deletedBy is string) &&
+             (!('deleteAfter' in data) || data.deleteAfter is timestamp) &&
+             (!('editedAt' in data) || data.editedAt is timestamp) &&
+             (!('editedBy' in data) || data.editedBy is string) &&
+             data.timestamp is timestamp;
+    }
+
+    // Access IDs are the app-level allow list. The app signs users in anonymously first,
+    // then checks one of these documents.
+    match /authorizedUsers/{accessId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAuthenticated() && isValidAccessUser(request.resource.data);
+      allow delete: if isAuthenticated();
+    }
+
+    // Singular shared focal-person record. Authorized app users all see/write same data.
+    match /patients/{patientId} {
+      allow read: if isAuthenticated() && isAllowedPatient(patientId);
+      allow create, update: if isAuthenticated() && isAllowedPatient(patientId) && isValidPatient(request.resource.data);
+      allow delete: if false;
+
+      match /vitals/{readingId} {
+        allow read: if isAuthenticated() && isAllowedPatient(patientId);
+        allow create, update: if isAuthenticated() && isAllowedPatient(patientId) && isValidVitalReading(request.resource.data);
+        allow delete: if isAuthenticated() && isAllowedPatient(patientId);
+      }
+    }
+  }
+}
