@@ -1,0 +1,12 @@
+<svg width="1000" height="560" viewBox="0 0 1000 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1000" height="560" fill="#EEF6FA"/>
+  <rect x="320" y="95" width="360" height="370" rx="28" fill="white" filter="url(#shadow)"/>
+  <text x="500" y="165" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="32" font-weight="800" fill="#006284">Family Health Tracker</text>
+  <text x="500" y="210" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="16" fill="#5E6972">Enter your private family access ID</text>
+  <text x="500" y="233" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="16" fill="#5E6972">to view or add readings.</text>
+  <rect x="365" y="280" width="270" height="54" rx="27" fill="#EFF3F6"/>
+  <text x="500" y="314" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700" fill="#8B98A3">Access ID</text>
+  <rect x="365" y="355" width="270" height="52" rx="26" fill="#006284"/>
+  <text x="500" y="388" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="800" fill="white">Enter App</text>
+  <defs><filter id="shadow" x="280" y="65" width="440" height="450" filterUnits="userSpaceOnUse"><feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#0F172A" flood-opacity="0.14"/></filter></defs>
+</svg>

@@ -31,7 +31,7 @@ export default function VitalHistory({ searchQuery }: { searchQuery: string }) {
   useEffect(() => {
     if (!user) return;
 
-    const patientId = getActivePatientId(accessProfile, user);
+    const patientId = getActivePatientId();
 
     const q = query(
       collection(db, 'patients', patientId, 'vitals'),
@@ -218,7 +218,7 @@ export default function VitalHistory({ searchQuery }: { searchQuery: string }) {
     const confirmed = window.confirm('Delete this saved reading? It will disappear now, but an admin can restore it for 30 days.');
     if (!confirmed) return;
     try {
-      const patientId = getActivePatientId(accessProfile, user);
+      const patientId = getActivePatientId();
       const deleteAfter = new Date();
       deleteAfter.setDate(deleteAfter.getDate() + 30);
       await updateDoc(doc(db, 'patients', patientId, 'vitals', readingId), {
@@ -227,7 +227,7 @@ export default function VitalHistory({ searchQuery }: { searchQuery: string }) {
         deleteAfter: Timestamp.fromDate(deleteAfter),
       });
     } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, `patients/${getActivePatientId(accessProfile, user)}/vitals/${readingId}`);
+      handleFirestoreError(error, OperationType.DELETE, `patients/${getActivePatientId()}/vitals/${readingId}`);
     }
   };
 

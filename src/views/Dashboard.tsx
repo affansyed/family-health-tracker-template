@@ -53,7 +53,7 @@ export default function Dashboard({ onViewChange, searchQuery }: { onViewChange:
   useEffect(() => {
     if (!user) return;
 
-    const patientId = getActivePatientId(accessProfile, user);
+    const patientId = getActivePatientId();
 
     const q = query(
       collection(db, 'patients', patientId, 'vitals'),
@@ -201,7 +201,7 @@ export default function Dashboard({ onViewChange, searchQuery }: { onViewChange:
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div>
             <h1 className="text-3xl sm:text-5xl font-extrabold text-on-surface leading-tight tracking-tight">Good morning, {userData?.displayName || APP_CONFIG.focalPerson.displayName}.</h1>
-            <p className="text-base sm:text-xl text-on-surface-variant max-w-2xl">{accessProfile?.role === 'guest' ? 'Guest mode: readings are temporary and disappear when you log out.' : 'Your latest logged readings are shown below.'}</p>
+            <p className="text-base sm:text-xl text-on-surface-variant max-w-2xl">Your latest logged readings are shown below.</p>
           </div>
           <button
             onClick={() => onViewChange('add')}

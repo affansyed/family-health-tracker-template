@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signInAnonymously, signOut, onAuthStateChanged, User } from 'firebase/auth';
-import { getFirestore, doc, setDoc, getDoc, onSnapshot, collection, getDocs, deleteDoc } from 'firebase/firestore';
+import { getFirestore, doc, setDoc, getDoc, onSnapshot } from 'firebase/firestore';
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { APP_CONFIG, firebaseConfig, isFirebaseConfigured } from './config/appConfig';
 
@@ -14,10 +14,7 @@ export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
 export const FOCAL_PATIENT_ID = APP_CONFIG.focalPerson.id;
-export const GUEST_PATIENT_PREFIX = 'guest_';
-export const getGuestPatientId = (uid: string) => `${GUEST_PATIENT_PREFIX}${uid}`;
-export const getActivePatientId = (accessProfile: AccessProfile | null | undefined, user: User | null | undefined) =>
-  accessProfile?.role === 'guest' && user ? getGuestPatientId(user.uid) : FOCAL_PATIENT_ID;
+export const getActivePatientId = () => FOCAL_PATIENT_ID;
 
 const calculateAge = (dateOfBirth?: string) => {
   if (!dateOfBirth) return undefined;
@@ -66,7 +63,7 @@ export const FOCAL_PROFILE = {
 export interface AccessProfile {
   id: string;
   name: string;
-  role: 'admin' | 'user' | 'guest';
+  role: 'admin' | 'user';
 }
 
 export enum OperationType {
@@ -159,10 +156,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       throw new Error('Please enter your access ID.');
     }
 
-    if (normalizedId === 'guest' || normalizedId === 'demo') {
-      return { id: 'guest', name: 'Guest', role: 'guest' };
-    }
-
     const accessRef = doc(db, 'authorizedUsers', normalizedId);
     const accessSnap = await getDoc(accessRef);
 
@@ -232,12 +225,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           }
         }
 
-        const patientId = getActivePatientId(loadedProfile, currentUser);
+        const patientId = getActivePatientId();
         const patientRef = doc(db, 'patients', patientId);
         unsubscribePatient = onSnapshot(patientRef, async (patientSnap) => {
-          const baseProfile = loadedProfile?.role === 'guest'
-            ? { id: patientId, displayName: 'Guest Demo', nickname: 'Guest', role: 'guest' }
-            : FOCAL_PROFILE;
+          const baseProfile = FOCAL_PROFILE;
 
           if (!patientSnap.exists()) {
             try {
@@ -306,16 +297,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const logOut = async () => {
     try {
-      const currentAccessProfile = accessProfile;
-      const currentUser = auth.currentUser;
-
-      if (currentAccessProfile?.role === 'guest' && currentUser) {
-        const guestPatientId = getGuestPatientId(currentUser.uid);
-        const vitalsSnapshot = await getDocs(collection(db, 'patients', guestPatientId, 'vitals'));
-        await Promise.all(vitalsSnapshot.docs.map(vitalDoc => deleteDoc(vitalDoc.ref)));
-        await deleteDoc(doc(db, 'patients', guestPatientId)).catch(() => {});
-      }
-
       localStorage.removeItem(APP_CONFIG.localStorageAccessKey);
       setAccessProfile(null);
       await signOut(auth);

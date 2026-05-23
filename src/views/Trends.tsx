@@ -37,7 +37,7 @@ export default function Trends() {
     const start = new Date(`${startDate}T00:00:00+05:00`);
     const end = new Date(`${endDate}T23:59:59+05:00`);
 
-    const patientId = getActivePatientId(accessProfile, user);
+    const patientId = getActivePatientId();
 
     const q = query(
       collection(db, 'patients', patientId, 'vitals'),

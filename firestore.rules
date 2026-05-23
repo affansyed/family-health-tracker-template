@@ -40,17 +40,9 @@ service cloud.firestore {
       return patientId == 'focal-person';
     }
 
-    function isGuestPatient(patientId) {
-      return request.auth != null && patientId == 'guest_' + request.auth.uid;
-    }
-
-    function isAllowedPatient(patientId) {
-      return isFocalPatient(patientId) || isGuestPatient(patientId);
-    }
-
     function isValidVitalReading(data) {
       return hasOnlyAllowedFields(['patientId', 'enteredBy', 'systolic', 'diastolic', 'pulse', 'spO2', 'weight', 'glucose', 'pulsePressure', 'map', 'notes', 'tags', 'csRecordId', 'source', 'measurementLocation', 'measurementSite', 'timestamp', 'position', 'mealTiming', 'bpMedicationTaken', 'recordedAt', 'recordedDate', 'recordedTimezone', 'deletedAt', 'deletedBy', 'deleteAfter', 'editedAt', 'editedBy']) &&
-             isAllowedPatient(data.patientId) &&
+             isFocalPatient(data.patientId) &&
              (!('enteredBy' in data) || data.enteredBy is string) &&
              (!('systolic' in data) || (data.systolic is number && data.systolic >= 0 && data.systolic <= 300)) &&
              (!('diastolic' in data) || (data.diastolic is number && data.diastolic >= 0 && data.diastolic <= 200)) &&
@@ -90,14 +82,14 @@ service cloud.firestore {
 
     // Singular shared focal-person record. Authorized app users all see/write same data.
     match /patients/{patientId} {
-      allow read: if isAuthenticated() && isAllowedPatient(patientId);
-      allow create, update: if isAuthenticated() && isAllowedPatient(patientId) && isValidPatient(request.resource.data);
+      allow read: if isAuthenticated() && isFocalPatient(patientId);
+      allow create, update: if isAuthenticated() && isFocalPatient(patientId) && isValidPatient(request.resource.data);
       allow delete: if false;
 
       match /vitals/{readingId} {
-        allow read: if isAuthenticated() && isAllowedPatient(patientId);
-        allow create, update: if isAuthenticated() && isAllowedPatient(patientId) && isValidVitalReading(request.resource.data);
-        allow delete: if isAuthenticated() && isAllowedPatient(patientId);
+        allow read: if isAuthenticated() && isFocalPatient(patientId);
+        allow create, update: if isAuthenticated() && isFocalPatient(patientId) && isValidVitalReading(request.resource.data);
+        allow delete: if isAuthenticated() && isFocalPatient(patientId);
       }
     }
   }

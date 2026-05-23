@@ -87,7 +87,7 @@ export default function AddReading({ onViewChange }: { onViewChange: (view: View
       const sys = systolic ? parseInt(systolic, 10) : null;
       const dia = diastolic ? parseInt(diastolic, 10) : null;
       const pulse = pulseRate ? parseInt(pulseRate, 10) : null;
-      const patientId = getActivePatientId(accessProfile, user);
+      const patientId = getActivePatientId();
       const readingData: any = {
         patientId,
         enteredBy: accessProfile?.id || user.uid,
@@ -112,8 +112,8 @@ export default function AddReading({ onViewChange }: { onViewChange: (view: View
 
       await setDoc(doc(db, 'patients', patientId), {
         id: patientId,
-        displayName: accessProfile?.role === 'guest' ? 'Guest Demo' : APP_CONFIG.focalPerson.displayName,
-        role: accessProfile?.role === 'guest' ? 'guest' : 'patient'
+        displayName: APP_CONFIG.focalPerson.displayName,
+        role: 'patient'
       }, { merge: true });
 
       await addDoc(collection(db, 'patients', patientId, 'vitals'), readingData);
@@ -139,7 +139,7 @@ export default function AddReading({ onViewChange }: { onViewChange: (view: View
         onViewChange('dashboard');
       }, 1500);
     } catch (error) {
-      const patientId = getActivePatientId(accessProfile, user);
+      const patientId = getActivePatientId();
       handleFirestoreError(error, OperationType.CREATE, `patients/${patientId}/vitals`);
     } finally {
       setIsSubmitting(false);

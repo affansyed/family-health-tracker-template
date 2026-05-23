@@ -10,7 +10,6 @@ The template includes:
 - Trends/charts
 - SmartBP CSV import/export
 - Admin portal for managing access IDs
-- Guest demo mode
 - Soft delete/restore for readings
 - Reading editing
 - Firebase Hosting + Firestore rules
@@ -31,6 +30,24 @@ The setup script asks for their own Firebase credentials, admin access code, foc
 - `.firebaserc`
 
 Those files are ignored by Git and should not be committed.
+
+## Screenshots
+
+### Setup script
+
+![Interactive setup script](docs/screenshots/setup-script.svg)
+
+### Private access screen
+
+![Private access screen](docs/screenshots/access-screen.svg)
+
+### Dashboard
+
+![Vitals dashboard](docs/screenshots/dashboard.svg)
+
+### Admin portal
+
+![Admin portal](docs/screenshots/admin.svg)
 
 ## 1. Create your own copy
 
@@ -211,10 +228,6 @@ Admins can import SmartBP-style CSV files from the Admin page. The importer expe
 Optional columns include pulse, weight, notes, source, and related SmartBP fields.
 
 The history page can export readings back to CSV.
-
-## Guest demo mode
-
-Guest mode creates temporary sample data under a guest-specific Firestore patient ID. Guest data is deleted when the guest logs out.
 
 ## Scripts
 
